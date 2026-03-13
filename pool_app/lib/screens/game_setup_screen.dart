@@ -37,34 +37,25 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
 
   int get _requiredPlayers {
     switch (widget.gameType) {
-      case GameType.twoPlayer:
-        return 2;
-      case GameType.threePlayer:
-        return 3;
-      case GameType.fourPlayer:
-        return 4;
+      case GameType.twoPlayer: return 2;
+      case GameType.threePlayer: return 3;
+      case GameType.fourPlayer: return 4;
     }
   }
 
   String get _modeTitle {
     switch (widget.gameType) {
-      case GameType.twoPlayer:
-        return '2-Player Setup';
-      case GameType.threePlayer:
-        return '3-Player Cutthroat Setup';
-      case GameType.fourPlayer:
-        return '4-Player Teams Setup';
+      case GameType.twoPlayer: return '1v1 Setup';
+      case GameType.threePlayer: return 'Cutthroat Setup';
+      case GameType.fourPlayer: return 'Teams Setup';
     }
   }
 
   String get _addressPath {
     switch (widget.gameType) {
-      case GameType.twoPlayer:
-        return 'C:\\Pool Hall\\Games\\1v1\\Setup\\';
-      case GameType.threePlayer:
-        return 'C:\\Pool Hall\\Games\\Cutthroat\\Setup\\';
-      case GameType.fourPlayer:
-        return 'C:\\Pool Hall\\Games\\Teams\\Setup\\';
+      case GameType.twoPlayer: return 'C:\\Pool Hall\\Games\\1v1\\';
+      case GameType.threePlayer: return 'C:\\Pool Hall\\Games\\Cutthroat\\';
+      case GameType.fourPlayer: return 'C:\\Pool Hall\\Games\\Teams\\';
     }
   }
 
@@ -83,8 +74,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
   void _randomBreaker() {
     if (_selectedPlayerIds.isEmpty) return;
     setState(() {
-      _breakerId =
-          _selectedPlayerIds[Random().nextInt(_selectedPlayerIds.length)];
+      _breakerId = _selectedPlayerIds[Random().nextInt(_selectedPlayerIds.length)];
     });
   }
 
@@ -148,7 +138,6 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
       return;
     }
 
-    // Build ball assignments for 3-player
     Map<String, List<int>>? ballAssignments;
     if (widget.gameType == GameType.threePlayer) {
       ballAssignments = {
@@ -198,24 +187,16 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                 const SizedBox(width: 8),
                 Text(
                   _modeTitle,
-                  style: const TextStyle(
-                    fontFamily: 'Courier',
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: Colors.white,
-                  ),
+                  style: const TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
                 ),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: Container(
-                    width: 22,
-                    height: 22,
+                    width: 22, height: 22,
                     decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
                     child: const Center(
-                      child: Text('X',
-                          style: TextStyle(
-                              fontSize: 10, fontWeight: FontWeight.bold, color: Colors.black, height: 1)),
+                      child: Text('X', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.black, height: 1)),
                     ),
                   ),
                 ),
@@ -230,36 +211,19 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             child: Row(
               children: [
-                XpButton(
-                  label: 'Random Break',
-                  icon: Icons.casino,
-                  compact: true,
-                  onTap: _randomBreaker,
-                ),
+                XpButton(label: 'Random Break', icon: Icons.casino, compact: true, onTap: _randomBreaker),
                 if (widget.gameType == GameType.fourPlayer) ...[
                   const SizedBox(width: 8),
                   XpButton(
-                    label: 'Random Teams',
-                    icon: Icons.shuffle,
-                    compact: true,
-                    onTap: () {
-                      if (_selectedPlayerIds.length == 4) {
-                        _assignRandomTeams();
-                      }
-                    },
+                    label: 'Random Teams', icon: Icons.shuffle, compact: true,
+                    onTap: () { if (_selectedPlayerIds.length == 4) _assignRandomTeams(); },
                   ),
                   if (_teamsAssigned) ...[
                     const SizedBox(width: 8),
-                    XpButton(
-                      label: 'New Names',
-                      icon: Icons.refresh,
-                      compact: true,
-                      onTap: _reshuffleNames,
-                    ),
+                    XpButton(label: 'New Names', icon: Icons.refresh, compact: true, onTap: _reshuffleNames),
                   ],
                 ],
                 const Spacer(),
-                // Address bar
                 Expanded(
                   flex: 2,
                   child: Container(
@@ -269,10 +233,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                       children: [
                         const Icon(Icons.folder_open, size: 14, color: Color(0xFFDAA520)),
                         const SizedBox(width: 6),
-                        Text(
-                          _addressPath,
-                          style: TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.grey.shade800),
-                        ),
+                        Text(_addressPath, style: TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.grey.shade800)),
                       ],
                     ),
                   ),
@@ -287,15 +248,15 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
               color: const Color(0xFFECE9D8),
               child: Row(
                 children: [
-                  // Left: player picker
+                  // Left: Player picker (compact grid)
                   Expanded(
-                    flex: 3,
+                    flex: 5,
                     child: _buildPlayerPicker(players),
                   ),
 
-                  // Right: setup preview
+                  // Right: Setup preview
                   Expanded(
-                    flex: 4,
+                    flex: 5,
                     child: _buildSetupPreview(),
                   ),
                 ],
@@ -309,22 +270,30 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
-                Text(
-                  '${_selectedPlayerIds.length}/$_requiredPlayers players selected',
-                  style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black54),
-                ),
-                const Spacer(),
-                XpButton(
-                  label: 'Start Game',
-                  icon: Icons.play_arrow,
-                  onTap: _startGame,
+                // Selection indicator dots
+                Row(
+                  children: List.generate(_requiredPlayers, (i) {
+                    final filled = i < _selectedPlayerIds.length;
+                    return Container(
+                      width: 12, height: 12,
+                      margin: const EdgeInsets.only(right: 6),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: filled ? const Color(0xFF0A246A) : Colors.transparent,
+                        border: Border.all(color: const Color(0xFF0A246A), width: 1.5),
+                      ),
+                    );
+                  }),
                 ),
                 const SizedBox(width: 8),
-                XpButton(
-                  label: 'Back',
-                  icon: Icons.arrow_back,
-                  onTap: () => Navigator.pop(context),
+                Text(
+                  '${_selectedPlayerIds.length}/$_requiredPlayers selected',
+                  style: const TextStyle(fontFamily: 'Courier', fontSize: 12, color: Colors.black54),
                 ),
+                const Spacer(),
+                XpButton(label: 'Start Game', icon: Icons.play_arrow, onTap: _startGame),
+                const SizedBox(width: 8),
+                XpButton(label: 'Back', icon: Icons.arrow_back, onTap: () => Navigator.pop(context)),
               ],
             ),
           ),
@@ -340,25 +309,35 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
         // Header
         Container(
           decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Row(
             children: [
-              const Icon(Icons.people, size: 14, color: Color(0xFF0A246A)),
-              const SizedBox(width: 6),
+              const Icon(Icons.people, size: 16, color: Color(0xFF0A246A)),
+              const SizedBox(width: 8),
               Text(
                 'Select $_requiredPlayers Players',
-                style: const TextStyle(
-                  fontFamily: 'Courier', fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black87,
-                ),
+                style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+              ),
+              const Spacer(),
+              Text(
+                '${players.length} available',
+                style: TextStyle(fontFamily: 'Courier', fontSize: 10, color: Colors.grey.shade600),
               ),
             ],
           ),
         ),
-        // Player list
+        // Player grid — uses more space than a flat list
         Expanded(
           child: Container(
             color: Colors.white,
-            child: ListView.builder(
+            padding: const EdgeInsets.all(12),
+            child: GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 2.6,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+              ),
               itemCount: players.length,
               itemBuilder: (context, index) {
                 final player = players[index];
@@ -369,51 +348,51 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                 return GestureDetector(
                   onTap: canSelect ? () => _togglePlayer(player.id) : null,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    color: selected ? const Color(0xFF316AC5).withAlpha(40) : (index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+                    decoration: selected
+                        ? BoxDecoration(
+                            color: const Color(0xFF316AC5).withAlpha(30),
+                            border: Border.all(color: const Color(0xFF316AC5), width: 2),
+                            borderRadius: BorderRadius.circular(4),
+                          )
+                        : BoxDecoration(
+                            color: canSelect ? const Color(0xFFF8F8F8) : const Color(0xFFE8E8E8),
+                            border: Border.all(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     child: Row(
                       children: [
-                        // Checkbox style
+                        // Icon
                         Container(
-                          width: 16,
-                          height: 16,
-                          decoration: RetroTheme.sunkenBox(color: Colors.white),
-                          child: selected
-                              ? const Icon(Icons.check, size: 12, color: Color(0xFF0A246A))
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 28,
-                          height: 28,
+                          width: 36, height: 36,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFECE9D8),
-                            border: Border.all(color: const Color(0xFFA0A0A0)),
-                            borderRadius: BorderRadius.circular(2),
+                            color: selected ? const Color(0xFF316AC5).withAlpha(20) : const Color(0xFFECE9D8),
+                            shape: BoxShape.circle,
                           ),
                           child: Icon(
                             RetroIcons.fromCodePoint(player.iconCodePoint),
-                            size: 18,
-                            color: const Color(0xFF0A246A),
+                            size: 20,
+                            color: selected ? const Color(0xFF0A246A) : Colors.grey.shade600,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 player.name,
                                 style: TextStyle(
-                                  fontFamily: 'Courier',
-                                  fontSize: 12,
-                                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                                  fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold,
                                   color: canSelect ? Colors.black87 : Colors.grey,
                                 ),
+                                overflow: TextOverflow.ellipsis,
                               ),
+                              const SizedBox(height: 2),
                               Text(
                                 '${widget.storage.winsForPlayer(player.id)}W - ${widget.storage.lossesForPlayer(player.id)}L',
-                                style: const TextStyle(fontFamily: 'Courier', fontSize: 9, color: Colors.black54),
+                                style: const TextStyle(fontFamily: 'Courier', fontSize: 10, color: Colors.black54),
                               ),
                             ],
                           ),
@@ -423,28 +402,21 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: const Color(0xFFFFD700),
-                              borderRadius: BorderRadius.circular(2),
-                              border: Border.all(color: const Color(0xFFDAA520)),
+                              borderRadius: BorderRadius.circular(3),
                             ),
-                            child: const Text(
-                              'BREAK',
-                              style: TextStyle(fontFamily: 'Courier', fontSize: 8, fontWeight: FontWeight.bold, color: Colors.black),
-                            ),
-                          ),
-                        if (selected && !isBreaker)
+                            child: const Text('BREAK', style: TextStyle(fontFamily: 'Courier', fontSize: 8, fontWeight: FontWeight.bold, color: Colors.black)),
+                          )
+                        else if (selected)
                           GestureDetector(
                             onTap: () => setState(() => _breakerId = player.id),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFECE9D8),
-                                borderRadius: BorderRadius.circular(2),
-                                border: Border.all(color: const Color(0xFFA0A0A0)),
+                                borderRadius: BorderRadius.circular(3),
+                                border: Border.all(color: Colors.grey.shade400),
                               ),
-                              child: const Text(
-                                'Set Break',
-                                style: TextStyle(fontFamily: 'Courier', fontSize: 8, color: Colors.black54),
-                              ),
+                              child: const Text('Set Break', style: TextStyle(fontFamily: 'Courier', fontSize: 8, color: Colors.black54)),
                             ),
                           ),
                       ],
@@ -461,39 +433,36 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
 
   Widget _buildSetupPreview() {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Preview title
-          const Row(
+          Row(
             children: [
-              Icon(Icons.preview, size: 14, color: Color(0xFF0A246A)),
-              SizedBox(width: 6),
-              Text(
+              const Icon(Icons.preview, size: 16, color: Color(0xFF0A246A)),
+              const SizedBox(width: 8),
+              const Text(
                 'Game Preview',
-                style: TextStyle(
-                  fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0A246A),
-                ),
+                style: TextStyle(fontFamily: 'Courier', fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0A246A)),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Container(height: 1, color: Colors.grey.shade400),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
 
-          // Selected players with their details
           if (_selectedPlayerIds.isEmpty)
             Expanded(
               child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.touch_app, size: 40, color: Colors.grey.shade400),
-                    const SizedBox(height: 8),
+                    Icon(Icons.touch_app, size: 48, color: Colors.grey.shade400),
+                    const SizedBox(height: 12),
                     Text(
-                      'Select players from the list',
-                      style: TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.grey.shade500),
+                      'Select players from the left',
+                      style: TextStyle(fontFamily: 'Courier', fontSize: 12, color: Colors.grey.shade500),
                     ),
                   ],
                 ),
@@ -509,42 +478,33 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                     if (_breakerId != null) ...[
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(14),
                         decoration: RetroTheme.sunkenBox(color: const Color(0xFFFFFFF0)),
                         child: Row(
                           children: [
-                            const PoolBall(number: 1, size: 24),
-                            const SizedBox(width: 10),
+                            const PoolBall(number: 1, size: 28),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'BREAKING:',
-                                    style: TextStyle(fontFamily: 'Courier', fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFFDAA520)),
-                                  ),
+                                  const Text('BREAKING:', style: TextStyle(fontFamily: 'Courier', fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFDAA520))),
                                   Text(
                                     widget.storage.getPlayer(_breakerId!)?.name ?? '?',
-                                    style: const TextStyle(fontFamily: 'Courier', fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0A246A)),
+                                    style: const TextStyle(fontFamily: 'Courier', fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0A246A)),
                                   ),
                                 ],
                               ),
                             ),
-                            XpButton(
-                              label: 'Reroll',
-                              icon: Icons.casino,
-                              compact: true,
-                              onTap: _randomBreaker,
-                            ),
+                            XpButton(label: 'Reroll', icon: Icons.casino, compact: true, onTap: _randomBreaker),
                           ],
                         ),
                       ),
                       const SizedBox(height: 16),
                     ],
 
-                    // 3-player ball assignment preview
-                    if (widget.gameType == GameType.threePlayer &&
-                        _selectedPlayerIds.length == 3) ...[
+                    // 3-player ball assignment
+                    if (widget.gameType == GameType.threePlayer && _selectedPlayerIds.length == 3) ...[
                       _buildBallAssignment(),
                       const SizedBox(height: 16),
                     ],
@@ -555,14 +515,13 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                       const SizedBox(height: 16),
                     ],
 
-                    // Player cards
+                    // Player cards (shown for 2p or when teams not yet assigned)
                     if (widget.gameType == GameType.twoPlayer ||
                         (widget.gameType != GameType.fourPlayer || !_teamsAssigned))
                       ..._selectedPlayerIds.map((id) => _buildPlayerCard(id)),
 
-                    // 2-player head-to-head preview
-                    if (widget.gameType == GameType.twoPlayer &&
-                        _selectedPlayerIds.length == 2) ...[
+                    // 2-player head-to-head
+                    if (widget.gameType == GameType.twoPlayer && _selectedPlayerIds.length == 2) ...[
                       const SizedBox(height: 12),
                       _buildH2HPreview(),
                     ],
@@ -584,39 +543,33 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     final rate = total > 0 ? (wins / total * 100).toStringAsFixed(0) : '-';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 40, height: 40,
             decoration: BoxDecoration(
               color: const Color(0xFFECE9D8),
+              shape: BoxShape.circle,
               border: Border.all(color: const Color(0xFF808080)),
-              borderRadius: BorderRadius.circular(2),
             ),
             child: Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 24, color: const Color(0xFF0A246A)),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  player.name,
-                  style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
-                ),
-                Text(
-                  '$wins W - $losses L  ($rate%)',
-                  style: const TextStyle(fontFamily: 'Courier', fontSize: 10, color: Colors.black54),
-                ),
+                Text(player.name, style: const TextStyle(fontFamily: 'Courier', fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87)),
+                const SizedBox(height: 2),
+                Text('$wins W - $losses L  ($rate%)', style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black54)),
               ],
             ),
           ),
           if (_breakerId == playerId)
-            const PoolBall(number: 1, size: 22),
+            const PoolBall(number: 1, size: 24),
         ],
       ),
     );
@@ -631,7 +584,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
 
     return Container(
       decoration: RetroTheme.sunkenBox(color: Colors.white),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -639,31 +592,28 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
             children: [
               Icon(Icons.grid_view, size: 14, color: Color(0xFF0A246A)),
               SizedBox(width: 6),
-              Text(
-                'Ball Assignment',
-                style: TextStyle(fontFamily: 'Courier', fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0A246A)),
-              ),
+              Text('Ball Assignment', style: TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           ...groups.map((g) {
             final player = widget.storage.getPlayer(g.$1);
             return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Row(
                 children: [
                   SizedBox(
-                    width: 80,
+                    width: 90,
                     child: Text(
                       player?.name ?? '?',
-                      style: const TextStyle(fontFamily: 'Courier', fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black87),
+                      style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 8),
                   ...g.$2.map((ball) => Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: PoolBall(number: ball, size: 26),
+                        padding: const EdgeInsets.only(right: 5),
+                        child: PoolBall(number: ball, size: 28),
                       )),
                 ],
               ),
@@ -678,14 +628,11 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     return Column(
       children: [
         _buildTeamCard(_teamAName, _teamA, const Color(0xFF0A246A)),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         const Center(
-          child: Text(
-            'VS',
-            style: TextStyle(fontFamily: 'Courier', fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF808080)),
-          ),
+          child: Text('VS', style: TextStyle(fontFamily: 'Courier', fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF808080))),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         _buildTeamCard(_teamBName, _teamB, const Color(0xFF8B0000)),
       ],
     );
@@ -694,50 +641,41 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
   Widget _buildTeamCard(String teamName, List<String> memberIds, Color accentColor) {
     return Container(
       decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.shield, size: 16, color: accentColor),
-              const SizedBox(width: 6),
+              Icon(Icons.shield, size: 18, color: accentColor),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  teamName,
-                  style: TextStyle(fontFamily: 'Courier', fontSize: 14, fontWeight: FontWeight.bold, color: accentColor),
-                ),
+                child: Text(teamName, style: TextStyle(fontFamily: 'Courier', fontSize: 15, fontWeight: FontWeight.bold, color: accentColor)),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           ...memberIds.map((id) {
             final player = widget.storage.getPlayer(id);
             if (player == null) return const SizedBox();
             return Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: 6),
               child: GestureDetector(
                 onTap: () => _swapPlayer(id),
                 child: Row(
                   children: [
-                    const SizedBox(width: 22),
-                    Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 16, color: const Color(0xFF0A246A)),
-                    const SizedBox(width: 6),
-                    Text(
-                      player.name,
-                      style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black87),
-                    ),
+                    const SizedBox(width: 26),
+                    Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 18, color: const Color(0xFF0A246A)),
+                    const SizedBox(width: 8),
+                    Text(player.name, style: const TextStyle(fontFamily: 'Courier', fontSize: 12, color: Colors.black87)),
                     const Spacer(),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey.shade400),
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(3),
                       ),
-                      child: const Text(
-                        'swap',
-                        style: TextStyle(fontFamily: 'Courier', fontSize: 8, color: Colors.black54),
-                      ),
+                      child: const Text('swap', style: TextStyle(fontFamily: 'Courier', fontSize: 9, color: Colors.black54)),
                     ),
                   ],
                 ),
@@ -759,7 +697,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
 
     return Container(
       decoration: RetroTheme.sunkenBox(color: const Color(0xFFFFFFF0)),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -767,34 +705,31 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
             children: [
               Icon(Icons.compare_arrows, size: 14, color: Color(0xFF0A246A)),
               SizedBox(width: 6),
-              Text(
-                'Head-to-Head History',
-                style: TextStyle(fontFamily: 'Courier', fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0A246A)),
-              ),
+              Text('Head-to-Head History', style: TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: Text(
                   '${p1?.name ?? '?'}: $p1Wins wins',
-                  style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Color(0xFF008000)),
+                  style: const TextStyle(fontFamily: 'Courier', fontSize: 12, color: Color(0xFF008000)),
                 ),
               ),
               Expanded(
                 child: Text(
                   '${p2?.name ?? '?'}: $p2Wins wins',
                   textAlign: TextAlign.right,
-                  style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Color(0xFFCC0000)),
+                  style: const TextStyle(fontFamily: 'Courier', fontSize: 12, color: Color(0xFFCC0000)),
                 ),
               ),
             ],
           ),
           if (p1Wins + p2Wins > 0) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(4),
               child: SizedBox(
                 height: 10,
                 child: Row(
@@ -809,11 +744,8 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
             ),
           ] else
             const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Text(
-                'First matchup! No history yet.',
-                style: TextStyle(fontFamily: 'Courier', fontSize: 10, color: Colors.black54),
-              ),
+              padding: EdgeInsets.only(top: 6),
+              child: Text('First matchup! No history yet.', style: TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black54)),
             ),
         ],
       ),

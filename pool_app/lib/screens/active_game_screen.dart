@@ -50,10 +50,7 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
         _elapsed = DateTime.now().difference(_startTime);
       });
     });
-    _clockStream = Stream.periodic(
-      const Duration(seconds: 1),
-      (_) => DateTime.now(),
-    );
+    _clockStream = Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now());
   }
 
   @override
@@ -66,25 +63,19 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
     final h = _elapsed.inHours;
     final m = _elapsed.inMinutes.remainder(60);
     final s = _elapsed.inSeconds.remainder(60);
-    if (h > 0) {
-      return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
-    }
+    if (h > 0) return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
   String get _modeLabel {
     switch (widget.gameType) {
-      case GameType.twoPlayer:
-        return '1v1 Match';
-      case GameType.threePlayer:
-        return 'Cutthroat';
-      case GameType.fourPlayer:
-        return '2v2 Teams';
+      case GameType.twoPlayer: return '1v1 Match';
+      case GameType.threePlayer: return 'Cutthroat';
+      case GameType.fourPlayer: return '2v2 Teams';
     }
   }
 
   Future<void> _endGame() async {
-    // Show game over dialog to pick winner
     final result = await showDialog<_GameOverResult>(
       context: context,
       barrierDismissible: false,
@@ -99,10 +90,8 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
         elapsed: _elapsed,
       ),
     );
+    if (result == null) return;
 
-    if (result == null) return; // cancelled
-
-    // Log the game
     final game = GameRecord(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       gameType: widget.gameType,
@@ -114,29 +103,18 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
       teamBName: widget.teamBName,
       ballAssignments: widget.ballAssignments,
     );
-
     await widget.storage.logGame(game);
-
     if (!mounted) return;
 
-    // Show confirmation
-    final winnerNames = result.winnerIds
-        .map((id) => widget.storage.getPlayer(id)?.name ?? '?')
-        .join(' & ');
-    final loserNames = result.loserIds
-        .map((id) => widget.storage.getPlayer(id)?.name ?? '?')
-        .join(' & ');
-
+    final winnerNames = result.winnerIds.map((id) => widget.storage.getPlayer(id)?.name ?? '?').join(' & ');
+    final loserNames = result.loserIds.map((id) => widget.storage.getPlayer(id)?.name ?? '?').join(' & ');
     await showXpDialog(
       context: context,
       title: 'Game Logged!',
       message: '$winnerNames defeated $loserNames!\n\nRound time: $_elapsedStr',
       icon: Icons.emoji_events,
     );
-
-    if (mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    }
+    if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   Future<void> _confirmQuit() async {
@@ -148,164 +126,115 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
       cancelLabel: 'Keep Playing',
       icon: Icons.warning_amber,
     );
-    if (result == true && mounted) {
-      Navigator.pop(context);
-    }
+    if (result == true && mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: RetroTheme.darkBg,
-      body: Stack(
+      backgroundColor: const Color(0xFFE7E1CD),
+      body: Column(
         children: [
-          // Dark background
+          // XP title bar
           Container(
             decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment.topCenter,
-                radius: 1.2,
-                colors: [Color(0xFF0D1B2A), Color(0xFF0A0A2E), Color(0xFF050510)],
-              ),
+              gradient: LinearGradient(colors: [Color(0xFF0A246A), Color(0xFF3A6EA5), Color(0xFF0A246A)]),
+              border: Border(bottom: BorderSide(color: Color(0xFF8B5A2B), width: 1)),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                const PoolBall(number: 8, size: 18),
+                const SizedBox(width: 8),
+                Text('Game In Progress - $_modeLabel',
+                    style: const TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white)),
+                const Spacer(),
+                _BlinkingDot(),
+                const SizedBox(width: 4),
+                const Text('LIVE', style: TextStyle(fontFamily: 'Courier', fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFFF4444))),
+                const SizedBox(width: 12),
+                GestureDetector(
+                  onTap: _confirmQuit,
+                  child: Container(
+                    width: 22, height: 22,
+                    decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
+                    child: const Center(child: Text('X', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.black, height: 1))),
+                  ),
+                ),
+              ],
             ),
           ),
 
-          Column(
-            children: [
-              // Title bar
-              Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF0A246A), Color(0xFF3A6EA5), Color(0xFF0A246A)],
-                  ),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  children: [
-                    const PoolBall(number: 8, size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Game In Progress - $_modeLabel',
-                      style: const TextStyle(
-                        fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white,
-                      ),
-                    ),
-                    const Spacer(),
-                    // Blinking REC indicator
-                    _BlinkingDot(),
-                    const SizedBox(width: 4),
-                    const Text('LIVE', style: TextStyle(fontFamily: 'Courier', fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFFF4444))),
-                    const SizedBox(width: 12),
-                    GestureDetector(
-                      onTap: _confirmQuit,
-                      child: Container(
-                        width: 22, height: 22,
-                        decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
-                        child: const Center(
-                          child: Text('X', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.black, height: 1)),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Timer bar
-              Container(
-                width: double.infinity,
-                decoration: RetroTheme.sunkenBox(color: const Color(0xFF001122)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Current time
-                    Column(
-                      children: [
-                        Text(
-                          'CURRENT TIME',
-                          style: TextStyle(fontFamily: 'Courier', fontSize: 8, color: RetroTheme.silver.withAlpha(120)),
-                        ),
-                        const SizedBox(height: 2),
-                        StreamBuilder<DateTime>(
-                          stream: _clockStream,
-                          builder: (context, snapshot) {
-                            final now = snapshot.data ?? DateTime.now();
-                            final hour = now.hour > 12 ? now.hour - 12 : (now.hour == 0 ? 12 : now.hour);
-                            final period = now.hour >= 12 ? 'PM' : 'AM';
-                            return Text(
-                              '${hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} $period',
-                              style: RetroTheme.glowText(fontSize: 14, color: RetroTheme.silver),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                    const SizedBox(width: 40),
-                    // Round timer (big)
-                    Column(
-                      children: [
-                        Text(
-                          'ROUND TIME',
-                          style: TextStyle(fontFamily: 'Courier', fontSize: 8, color: RetroTheme.gold.withAlpha(150)),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _elapsedStr,
-                          style: RetroTheme.glowText(fontSize: 32, color: RetroTheme.neonGreen),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(width: 40),
-                    // Breaker
-                    Column(
-                      children: [
-                        Text(
-                          'BREAKER',
-                          style: TextStyle(fontFamily: 'Courier', fontSize: 8, color: RetroTheme.silver.withAlpha(120)),
-                        ),
-                        const SizedBox(height: 2),
-                        Row(
-                          children: [
-                            const PoolBall(number: 1, size: 16),
-                            const SizedBox(width: 6),
-                            Text(
-                              widget.storage.getPlayer(widget.breakerId)?.name ?? '?',
-                              style: RetroTheme.glowText(fontSize: 14, color: RetroTheme.gold),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              // Main content
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: _buildGameContent(),
-                ),
-              ),
-
-              // Bottom bar with game over button
-              Container(
-                decoration: RetroTheme.sunkenBox(color: const Color(0xFF001122)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  children: [
-                    const Icon(Icons.timer, size: 14, color: Color(0xFF808080)),
-                    const SizedBox(width: 6),
-                    Text(
-                      _elapsedStr,
+          // Timer toolbar
+          Container(
+            width: double.infinity,
+            decoration: RetroTheme.raisedBox(color: const Color(0xFFECE9D8)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                // Current time
+                const Icon(Icons.access_time, size: 14, color: Color(0xFF808080)),
+                const SizedBox(width: 6),
+                StreamBuilder<DateTime>(
+                  stream: _clockStream,
+                  builder: (context, snapshot) {
+                    final now = snapshot.data ?? DateTime.now();
+                    final hour = now.hour > 12 ? now.hour - 12 : (now.hour == 0 ? 12 : now.hour);
+                    final period = now.hour >= 12 ? 'PM' : 'AM';
+                    return Text(
+                      '${hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} $period',
                       style: const TextStyle(fontFamily: 'Courier', fontSize: 12, color: Color(0xFF808080)),
-                    ),
-                    const Spacer(),
-                    _GameOverButton(onTap: _endGame),
-                  ],
+                    );
+                  },
                 ),
-              ),
-            ],
+                const SizedBox(width: 16),
+                Container(width: 1, height: 20, color: const Color(0xFFA0A0A0)),
+                const SizedBox(width: 16),
+                // Round timer (prominent)
+                const Icon(Icons.timer, size: 16, color: Color(0xFF0A246A)),
+                const SizedBox(width: 6),
+                const Text('ROUND: ', style: TextStyle(fontFamily: 'Courier', fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
+                Text(_elapsedStr, style: const TextStyle(fontFamily: 'Courier', fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF008000))),
+                const SizedBox(width: 16),
+                Container(width: 1, height: 20, color: const Color(0xFFA0A0A0)),
+                const SizedBox(width: 16),
+                // Breaker
+                const PoolBall(number: 1, size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  'Break: ${widget.storage.getPlayer(widget.breakerId)?.name ?? '?'}',
+                  style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0A246A)),
+                ),
+                const Spacer(),
+                _GameOverButton(onTap: _endGame),
+              ],
+            ),
+          ),
+
+          // Main content
+          Expanded(
+            child: Container(
+              color: const Color(0xFFF6F1E1),
+              padding: const EdgeInsets.all(16),
+              child: _buildGameContent(),
+            ),
+          ),
+
+          // Status bar
+          Container(
+            width: double.infinity,
+            decoration: RetroTheme.sunkenBox(color: const Color(0xFFECE9D8)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Row(
+              children: [
+                const Icon(Icons.circle, size: 8, color: Color(0xFF008000)),
+                const SizedBox(width: 6),
+                Text('Game in progress  |  $_elapsedStr elapsed',
+                    style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black87)),
+                const Spacer(),
+                Text(_modeLabel, style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black54)),
+              ],
+            ),
           ),
         ],
       ),
@@ -314,33 +243,29 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
 
   Widget _buildGameContent() {
     switch (widget.gameType) {
-      case GameType.twoPlayer:
-        return _build2PlayerContent();
-      case GameType.threePlayer:
-        return _build3PlayerContent();
-      case GameType.fourPlayer:
-        return _build4PlayerContent();
+      case GameType.twoPlayer: return _build2PlayerContent();
+      case GameType.threePlayer: return _build3PlayerContent();
+      case GameType.fourPlayer: return _build4PlayerContent();
     }
   }
 
   Widget _build2PlayerContent() {
     final p1Id = widget.playerIds[0];
     final p2Id = widget.playerIds[1];
-
     return Row(
       children: [
         Expanded(child: _PlayerPanel(storage: widget.storage, playerId: p1Id, opponentId: p2Id)),
         // VS divider
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const PoolBall(number: 8, size: 40),
+              const PoolBall(number: 8, size: 48),
+              const SizedBox(height: 16),
+              const Text('VS', style: TextStyle(fontFamily: 'Courier', fontSize: 28, fontWeight: FontWeight.w900, color: Color(0xFF0A246A))),
               const SizedBox(height: 12),
-              Text('VS', style: RetroTheme.glowText(fontSize: 24, color: RetroTheme.gold)),
-              const SizedBox(height: 8),
-              Container(width: 2, height: 60, color: RetroTheme.teal.withAlpha(60)),
+              Container(width: 2, height: 60, color: const Color(0xFFD4D0C8)),
             ],
           ),
         ),
@@ -357,9 +282,7 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
         final balls = widget.ballAssignments?[playerId] ?? [];
         return Expanded(
           child: Container(
-            margin: EdgeInsets.only(left: idx > 0 ? 8 : 0),
-            decoration: RetroTheme.sunkenBox(),
-            padding: const EdgeInsets.all(12),
+            margin: EdgeInsets.only(left: idx > 0 ? 12 : 0),
             child: _ThreePlayerPanel(
               storage: widget.storage,
               playerId: playerId,
@@ -376,49 +299,35 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
     return Row(
       children: [
         Expanded(
-          child: _TeamPanel(
-            storage: widget.storage,
-            teamName: widget.teamAName ?? 'Team A',
-            memberIds: widget.teamA ?? [],
-            accentColor: const Color(0xFF4488FF),
-          ),
+          child: _TeamPanel(storage: widget.storage, teamName: widget.teamAName ?? 'Team A', memberIds: widget.teamA ?? [], accentColor: const Color(0xFF0A246A)),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const PoolBall(number: 8, size: 40),
-              const SizedBox(height: 12),
-              Text('VS', style: RetroTheme.glowText(fontSize: 24, color: RetroTheme.gold)),
+              const PoolBall(number: 8, size: 48),
+              const SizedBox(height: 16),
+              const Text('VS', style: TextStyle(fontFamily: 'Courier', fontSize: 28, fontWeight: FontWeight.w900, color: Color(0xFF0A246A))),
             ],
           ),
         ),
         Expanded(
-          child: _TeamPanel(
-            storage: widget.storage,
-            teamName: widget.teamBName ?? 'Team B',
-            memberIds: widget.teamB ?? [],
-            accentColor: const Color(0xFFFF4444),
-          ),
+          child: _TeamPanel(storage: widget.storage, teamName: widget.teamBName ?? 'Team B', memberIds: widget.teamB ?? [], accentColor: const Color(0xFF8B0000)),
         ),
       ],
     );
   }
 }
 
-// --- Player stat panel (2-player mode) ---
+// --- Player stat panel (2-player, XP style) ---
 
 class _PlayerPanel extends StatelessWidget {
   final StorageService storage;
   final String playerId;
   final String opponentId;
 
-  const _PlayerPanel({
-    required this.storage,
-    required this.playerId,
-    required this.opponentId,
-  });
+  const _PlayerPanel({required this.storage, required this.playerId, required this.opponentId});
 
   @override
   Widget build(BuildContext context) {
@@ -429,105 +338,99 @@ class _PlayerPanel extends StatelessWidget {
     final losses = storage.lossesForPlayer(playerId);
     final total = wins + losses;
     final rate = total > 0 ? (wins / total * 100).toStringAsFixed(0) : '-';
-
     final h2hWins = storage.winsAgainst(playerId, opponentId);
     final h2hLosses = storage.lossesAgainst(playerId, opponentId);
 
     return Container(
-      decoration: RetroTheme.sunkenBox(),
-      padding: const EdgeInsets.all(16),
+      decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
       child: Column(
         children: [
-          // Player icon
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: RetroTheme.deepTeal.withAlpha(120),
-              border: Border.all(color: RetroTheme.teal.withAlpha(80)),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 36, color: RetroTheme.brightTeal),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            player.name,
-            style: RetroTheme.glowText(fontSize: 18, color: RetroTheme.brightTeal),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-
-          // Overall stats
+          // Player header (like a group box title)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: RetroTheme.deepTeal.withAlpha(60),
-              border: Border.all(color: RetroTheme.teal.withAlpha(40)),
-              borderRadius: BorderRadius.circular(2),
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(colors: [Color(0xFF4B7EB5), Color(0xFF3A6EA5)]),
             ),
-            child: Column(
+            child: Row(
               children: [
-                Text('OVERALL', style: TextStyle(fontFamily: 'Courier', fontSize: 9, color: RetroTheme.silver.withAlpha(120))),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _MiniStat(label: 'W', value: '$wins', color: const Color(0xFF00CC00)),
-                    _MiniStat(label: 'L', value: '$losses', color: const Color(0xFFCC0000)),
-                    _MiniStat(label: '%', value: '$rate', color: RetroTheme.gold),
-                  ],
+                Container(
+                  width: 48, height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 32, color: const Color(0xFF0A246A)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(player.name, style: const TextStyle(fontFamily: 'Courier', fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
 
-          // H2H stats
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: RetroTheme.deepTeal.withAlpha(60),
-              border: Border.all(color: RetroTheme.teal.withAlpha(40)),
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: Column(
-              children: [
-                Text('VS OPPONENT', style: TextStyle(fontFamily: 'Courier', fontSize: 9, color: RetroTheme.silver.withAlpha(120))),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _MiniStat(label: 'W', value: '$h2hWins', color: const Color(0xFF00CC00)),
-                    _MiniStat(label: 'L', value: '$h2hLosses', color: const Color(0xFFCC0000)),
-                  ],
-                ),
-                if (h2hWins + h2hLosses > 0) ...[
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: SizedBox(
-                      height: 8,
-                      child: Row(
-                        children: [
-                          if (h2hWins > 0)
-                            Expanded(flex: h2hWins, child: Container(color: const Color(0xFF00CC00))),
-                          if (h2hLosses > 0)
-                            Expanded(flex: h2hLosses, child: Container(color: const Color(0xFFCC0000))),
-                        ],
-                      ),
+          // Stats body
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  // Overall record
+                  _XpGroupBox(
+                    title: 'Overall Record',
+                    child: Row(
+                      children: [
+                        Expanded(child: _StatTile(value: '$wins', label: 'Wins', color: const Color(0xFF008000))),
+                        Container(width: 1, height: 50, color: const Color(0xFFA0A0A0)),
+                        Expanded(child: _StatTile(value: '$losses', label: 'Losses', color: const Color(0xFFCC0000))),
+                        Container(width: 1, height: 50, color: const Color(0xFFA0A0A0)),
+                        Expanded(child: _StatTile(value: '$rate%', label: 'Win Rate', color: const Color(0xFF0A246A))),
+                      ],
                     ),
                   ),
+                  const SizedBox(height: 14),
+
+                  // Head to head
+                  _XpGroupBox(
+                    title: 'Head to Head',
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: _StatTile(value: '$h2hWins', label: 'Wins', color: const Color(0xFF008000))),
+                            Container(width: 1, height: 50, color: const Color(0xFFA0A0A0)),
+                            Expanded(child: _StatTile(value: '$h2hLosses', label: 'Losses', color: const Color(0xFFCC0000))),
+                          ],
+                        ),
+                        if (h2hWins + h2hLosses > 0) ...[
+                          const SizedBox(height: 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(2),
+                            child: SizedBox(
+                              height: 10,
+                              child: Row(
+                                children: [
+                                  if (h2hWins > 0) Expanded(flex: h2hWins, child: Container(color: const Color(0xFF008000))),
+                                  if (h2hLosses > 0) Expanded(flex: h2hLosses, child: Container(color: const Color(0xFFCC0000))),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  // Recent form
+                  _buildStreak(playerId),
                 ],
-              ],
+              ),
             ),
           ),
-
-          const Spacer(),
-
-          // Win streak
-          _buildStreak(playerId),
         ],
       ),
     );
@@ -536,34 +439,27 @@ class _PlayerPanel extends StatelessWidget {
   Widget _buildStreak(String playerId) {
     final recentGames = storage.gamesForPlayer(playerId).take(5).toList();
     if (recentGames.isEmpty) {
-      return Text('No games yet', style: TextStyle(fontFamily: 'Courier', fontSize: 10, color: RetroTheme.silver.withAlpha(80)));
+      return const Text('No games yet', style: TextStyle(fontFamily: 'Courier', fontSize: 12, color: Color(0xFF808080)));
     }
-
     return Column(
       children: [
-        Text('LAST 5', style: TextStyle(fontFamily: 'Courier', fontSize: 9, color: RetroTheme.silver.withAlpha(120))),
-        const SizedBox(height: 6),
+        const Text('RECENT FORM', style: TextStyle(fontFamily: 'Courier', fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.bold, color: Color(0xFF808080))),
+        const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: recentGames.map((g) {
             final won = g.winnerIds.contains(playerId);
             return Container(
-              width: 22,
-              height: 22,
-              margin: const EdgeInsets.symmetric(horizontal: 2),
+              width: 36, height: 36,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
               decoration: BoxDecoration(
-                color: won ? const Color(0xFF00CC00).withAlpha(40) : const Color(0xFFCC0000).withAlpha(40),
-                border: Border.all(color: won ? const Color(0xFF00CC00) : const Color(0xFFCC0000)),
-                borderRadius: BorderRadius.circular(2),
+                color: won ? const Color(0xFF008000).withAlpha(25) : const Color(0xFFCC0000).withAlpha(25),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: won ? const Color(0xFF008000) : const Color(0xFFCC0000)),
               ),
               child: Center(
-                child: Text(
-                  won ? 'W' : 'L',
-                  style: TextStyle(
-                    fontFamily: 'Courier', fontSize: 9, fontWeight: FontWeight.bold,
-                    color: won ? const Color(0xFF00CC00) : const Color(0xFFCC0000),
-                  ),
-                ),
+                child: Text(won ? 'W' : 'L',
+                    style: TextStyle(fontFamily: 'Courier', fontSize: 16, fontWeight: FontWeight.bold, color: won ? const Color(0xFF008000) : const Color(0xFFCC0000))),
               ),
             );
           }).toList(),
@@ -573,19 +469,55 @@ class _PlayerPanel extends StatelessWidget {
   }
 }
 
-class _MiniStat extends StatelessWidget {
-  final String label;
+// --- XP-style group box ---
+
+class _XpGroupBox extends StatelessWidget {
+  final String title;
+  final Widget child;
+
+  const _XpGroupBox({required this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: RetroTheme.sunkenBox(color: Colors.white),
+      child: Column(
+        children: [
+          // Title bar
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            color: const Color(0xFFECE9D8),
+            child: Text(title, style: const TextStyle(fontFamily: 'Courier', fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: child,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// --- Stat tile ---
+
+class _StatTile extends StatelessWidget {
   final String value;
+  final String label;
   final Color color;
 
-  const _MiniStat({required this.label, required this.value, required this.color});
+  const _StatTile({required this.value, required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(value, style: TextStyle(fontFamily: 'Courier', fontSize: 18, fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: TextStyle(fontFamily: 'Courier', fontSize: 8, color: color.withAlpha(150))),
+        Text(value, style: TextStyle(fontFamily: 'Courier', fontSize: 44, fontWeight: FontWeight.bold, color: color)),
+        const SizedBox(height: 4),
+        Text(label, style: TextStyle(fontFamily: 'Courier', fontSize: 14, fontWeight: FontWeight.bold, color: color.withAlpha(180))),
       ],
     );
   }
@@ -599,12 +531,7 @@ class _ThreePlayerPanel extends StatelessWidget {
   final List<int> balls;
   final List<String> allPlayerIds;
 
-  const _ThreePlayerPanel({
-    required this.storage,
-    required this.playerId,
-    required this.balls,
-    required this.allPlayerIds,
-  });
+  const _ThreePlayerPanel({required this.storage, required this.playerId, required this.balls, required this.allPlayerIds});
 
   @override
   Widget build(BuildContext context) {
@@ -616,32 +543,70 @@ class _ThreePlayerPanel extends StatelessWidget {
     final total = wins + losses;
     final rate = total > 0 ? (wins / total * 100).toStringAsFixed(0) : '-';
 
-    return Column(
-      children: [
-        // Icon
-        Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 32, color: RetroTheme.brightTeal),
-        const SizedBox(height: 6),
-        Text(player.name, style: RetroTheme.glowText(fontSize: 14, color: RetroTheme.brightTeal), textAlign: TextAlign.center),
-        const SizedBox(height: 10),
+    return Container(
+      decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
+      child: Column(
+        children: [
+          // Header
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(colors: [Color(0xFF4B7EB5), Color(0xFF3A6EA5)]),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
+                  child: Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 22, color: const Color(0xFF0A246A)),
+                ),
+                const SizedBox(width: 10),
+                Text(player.name, style: const TextStyle(fontFamily: 'Courier', fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+              ],
+            ),
+          ),
 
-        // Ball assignment
-        Wrap(
-          spacing: 3,
-          runSpacing: 3,
-          alignment: WrapAlignment.center,
-          children: balls.map((b) => PoolBall(number: b, size: 24)).toList(),
-        ),
-        const SizedBox(height: 12),
+          // Body
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  // Ball assignment
+                  Wrap(
+                    spacing: 4, runSpacing: 4, alignment: WrapAlignment.center,
+                    children: balls.map((b) => PoolBall(number: b, size: 28)).toList(),
+                  ),
+                  const SizedBox(height: 16),
 
-        // Stats
-        Text('$wins W - $losses L', style: RetroTheme.glowText(fontSize: 12, color: RetroTheme.silver)),
-        Text('$rate%', style: RetroTheme.glowText(fontSize: 16, color: RetroTheme.gold)),
+                  // Stats
+                  _XpGroupBox(
+                    title: 'Record',
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('$wins', style: const TextStyle(fontFamily: 'Courier', fontSize: 34, fontWeight: FontWeight.bold, color: Color(0xFF008000))),
+                        const Text(' W  ', style: TextStyle(fontFamily: 'Courier', fontSize: 14, color: Color(0xFF808080))),
+                        Text('$losses', style: const TextStyle(fontFamily: 'Courier', fontSize: 34, fontWeight: FontWeight.bold, color: Color(0xFFCC0000))),
+                        const Text(' L', style: TextStyle(fontFamily: 'Courier', fontSize: 14, color: Color(0xFF808080))),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text('$rate% Win Rate', style: const TextStyle(fontFamily: 'Courier', fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
 
-        const Spacer(),
+                  const Spacer(),
 
-        // Recent form
-        _buildMiniStreak(playerId),
-      ],
+                  // Recent form
+                  _buildMiniStreak(playerId),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -653,17 +618,17 @@ class _ThreePlayerPanel extends StatelessWidget {
       children: recent.map((g) {
         final won = g.winnerIds.contains(pid);
         return Container(
-          width: 18, height: 18,
-          margin: const EdgeInsets.symmetric(horizontal: 1),
+          width: 28, height: 28,
+          margin: const EdgeInsets.symmetric(horizontal: 2),
           decoration: BoxDecoration(
-            color: won ? const Color(0xFF00CC00).withAlpha(40) : const Color(0xFFCC0000).withAlpha(40),
-            border: Border.all(color: won ? const Color(0xFF00CC00) : const Color(0xFFCC0000)),
-            borderRadius: BorderRadius.circular(2),
+            color: won ? const Color(0xFF008000).withAlpha(25) : const Color(0xFFCC0000).withAlpha(25),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: won ? const Color(0xFF008000) : const Color(0xFFCC0000)),
           ),
           child: Center(
             child: Text(won ? 'W' : 'L',
-                style: TextStyle(fontFamily: 'Courier', fontSize: 8, fontWeight: FontWeight.bold,
-                    color: won ? const Color(0xFF00CC00) : const Color(0xFFCC0000))),
+                style: TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold,
+                    color: won ? const Color(0xFF008000) : const Color(0xFFCC0000))),
           ),
         );
       }).toList(),
@@ -679,66 +644,84 @@ class _TeamPanel extends StatelessWidget {
   final List<String> memberIds;
   final Color accentColor;
 
-  const _TeamPanel({
-    required this.storage,
-    required this.teamName,
-    required this.memberIds,
-    required this.accentColor,
-  });
+  const _TeamPanel({required this.storage, required this.teamName, required this.memberIds, required this.accentColor});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: RetroTheme.sunkenBox(),
-      padding: const EdgeInsets.all(16),
+      decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
       child: Column(
         children: [
-          // Team name
-          Icon(Icons.shield, size: 28, color: accentColor),
-          const SizedBox(height: 6),
-          Text(
-            teamName,
-            style: RetroTheme.glowText(fontSize: 16, color: accentColor),
-            textAlign: TextAlign.center,
+          // Team header
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [accentColor, accentColor.withAlpha(200)]),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.shield, size: 24, color: Colors.white),
+                const SizedBox(width: 10),
+                Text(teamName, style: const TextStyle(fontFamily: 'Courier', fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
 
           // Members
-          ...memberIds.map((id) {
-            final player = storage.getPlayer(id);
-            if (player == null) return const SizedBox();
-            final wins = storage.winsForPlayer(id);
-            final losses = storage.lossesForPlayer(id);
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: RetroTheme.deepTeal.withAlpha(60),
-                border: Border.all(color: RetroTheme.teal.withAlpha(40)),
-                borderRadius: BorderRadius.circular(2),
-              ),
-              child: Row(
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
                 children: [
-                  Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 24, color: RetroTheme.brightTeal),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(player.name, style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
-                        Text('$wins W - $losses L', style: TextStyle(fontFamily: 'Courier', fontSize: 10, color: RetroTheme.silver.withAlpha(150))),
-                      ],
-                    ),
-                  ),
+                  ...memberIds.map((id) {
+                    final player = storage.getPlayer(id);
+                    if (player == null) return const SizedBox();
+                    final wins = storage.winsForPlayer(id);
+                    final losses = storage.lossesForPlayer(id);
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: RetroTheme.sunkenBox(color: Colors.white),
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 36, height: 36,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFECE9D8),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                            child: Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 22, color: const Color(0xFF0A246A)),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(player.name, style: const TextStyle(fontFamily: 'Courier', fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black87)),
+                                const SizedBox(height: 2),
+                                Row(
+                                  children: [
+                                    Text('$wins', style: const TextStyle(fontFamily: 'Courier', fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF008000))),
+                                    const Text(' W  ', style: TextStyle(fontFamily: 'Courier', fontSize: 13, color: Color(0xFF808080))),
+                                    Text('$losses', style: const TextStyle(fontFamily: 'Courier', fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFFCC0000))),
+                                    const Text(' L', style: TextStyle(fontFamily: 'Courier', fontSize: 13, color: Color(0xFF808080))),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                  const Spacer(),
+                  _buildCombinedRate(),
                 ],
               ),
-            );
-          }),
-
-          const Spacer(),
-
-          // Combined team win rate
-          _buildCombinedRate(),
+            ),
+          ),
         ],
       ),
     );
@@ -752,18 +735,17 @@ class _TeamPanel extends StatelessWidget {
       totalGames += storage.totalGamesForPlayer(id);
     }
     final rate = totalGames > 0 ? (totalWins / totalGames * 100).toStringAsFixed(0) : '-';
-
     return Column(
       children: [
-        Text('COMBINED', style: TextStyle(fontFamily: 'Courier', fontSize: 9, color: RetroTheme.silver.withAlpha(120))),
+        const Text('COMBINED WIN RATE', style: TextStyle(fontFamily: 'Courier', fontSize: 12, letterSpacing: 1.5, fontWeight: FontWeight.bold, color: Color(0xFF808080))),
         const SizedBox(height: 4),
-        Text('$rate%', style: RetroTheme.glowText(fontSize: 20, color: RetroTheme.gold)),
+        Text('$rate%', style: const TextStyle(fontFamily: 'Courier', fontSize: 34, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
       ],
     );
   }
 }
 
-// --- Blinking dot for LIVE indicator ---
+// --- Blinking dot ---
 
 class _BlinkingDot extends StatefulWidget {
   @override
@@ -780,10 +762,7 @@ class _BlinkingDotState extends State<_BlinkingDot> with SingleTickerProviderSta
   }
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  void dispose() { _controller.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
@@ -791,8 +770,7 @@ class _BlinkingDotState extends State<_BlinkingDot> with SingleTickerProviderSta
       animation: _controller,
       builder: (context, child) {
         return Container(
-          width: 8,
-          height: 8,
+          width: 8, height: 8,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Color.lerp(const Color(0xFFFF0000), const Color(0x44FF0000), _controller.value),
@@ -803,12 +781,11 @@ class _BlinkingDotState extends State<_BlinkingDot> with SingleTickerProviderSta
   }
 }
 
-// --- Game Over button (big, pulsing) ---
+// --- Game Over button ---
 
 class _GameOverButton extends StatefulWidget {
   final VoidCallback onTap;
   const _GameOverButton({required this.onTap});
-
   @override
   State<_GameOverButton> createState() => _GameOverButtonState();
 }
@@ -820,31 +797,21 @@ class _GameOverButtonState extends State<_GameOverButton> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
+      onTapUp: (_) { setState(() => _pressed = false); widget.onTap(); },
       onTapCancel: () => setState(() => _pressed = false),
       child: Container(
         decoration: _pressed
             ? RetroTheme.sunkenBox(color: const Color(0xFF8B0000))
             : RetroTheme.raisedBox(color: const Color(0xFFCC0000)),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.stop_circle, size: 18, color: _pressed ? Colors.white70 : Colors.white),
+            Icon(Icons.stop_circle, size: 16, color: _pressed ? Colors.white70 : Colors.white),
             const SizedBox(width: 8),
-            Text(
-              'GAME OVER',
-              style: TextStyle(
-                fontFamily: 'Courier',
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-                color: _pressed ? Colors.white70 : Colors.white,
-                letterSpacing: 2,
-              ),
-            ),
+            Text('GAME OVER',
+                style: TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 12,
+                    color: _pressed ? Colors.white70 : Colors.white, letterSpacing: 1)),
           ],
         ),
       ),
@@ -872,14 +839,8 @@ class _GameOverDialog extends StatefulWidget {
   final Duration elapsed;
 
   const _GameOverDialog({
-    required this.storage,
-    required this.gameType,
-    required this.playerIds,
-    required this.teamA,
-    required this.teamB,
-    this.teamAName,
-    this.teamBName,
-    required this.elapsed,
+    required this.storage, required this.gameType, required this.playerIds,
+    required this.teamA, required this.teamB, this.teamAName, this.teamBName, required this.elapsed,
   });
 
   @override
@@ -887,56 +848,32 @@ class _GameOverDialog extends StatefulWidget {
 }
 
 class _GameOverDialogState extends State<_GameOverDialog> {
-  String? _selectedWinnerId; // for 2/3 player
-  String? _selectedWinningTeam; // 'A' or 'B' for 4-player
+  String? _selectedWinnerId;
+  String? _selectedWinningTeam;
   final _notesController = TextEditingController();
 
   @override
-  void dispose() {
-    _notesController.dispose();
-    super.dispose();
-  }
+  void dispose() { _notesController.dispose(); super.dispose(); }
 
   void _submit() {
     List<String> winnerIds;
     List<String> loserIds;
-
     if (widget.gameType == GameType.fourPlayer) {
-      if (_selectedWinningTeam == null) {
-        showXpDialog(context: context, title: 'Error', message: 'Select the winning team.', icon: Icons.error);
-        return;
-      }
-      if (_selectedWinningTeam == 'A') {
-        winnerIds = widget.teamA!;
-        loserIds = widget.teamB!;
-      } else {
-        winnerIds = widget.teamB!;
-        loserIds = widget.teamA!;
-      }
+      if (_selectedWinningTeam == null) { showXpDialog(context: context, title: 'Error', message: 'Select the winning team.', icon: Icons.error); return; }
+      if (_selectedWinningTeam == 'A') { winnerIds = widget.teamA!; loserIds = widget.teamB!; } else { winnerIds = widget.teamB!; loserIds = widget.teamA!; }
     } else {
-      if (_selectedWinnerId == null) {
-        showXpDialog(context: context, title: 'Error', message: 'Select the winner.', icon: Icons.error);
-        return;
-      }
+      if (_selectedWinnerId == null) { showXpDialog(context: context, title: 'Error', message: 'Select the winner.', icon: Icons.error); return; }
       winnerIds = [_selectedWinnerId!];
       loserIds = widget.playerIds.where((id) => id != _selectedWinnerId).toList();
     }
-
-    Navigator.pop(
-      context,
-      _GameOverResult(
-        winnerIds: winnerIds,
-        loserIds: loserIds,
-        notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
-      ),
-    );
+    Navigator.pop(context, _GameOverResult(winnerIds: winnerIds, loserIds: loserIds,
+        notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim()));
   }
 
   @override
   Widget build(BuildContext context) {
-    final elapsed = widget.elapsed;
-    final m = elapsed.inMinutes.remainder(60);
-    final s = elapsed.inSeconds.remainder(60);
+    final m = widget.elapsed.inMinutes.remainder(60);
+    final s = widget.elapsed.inSeconds.remainder(60);
     final timeStr = '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
 
     return Center(
@@ -954,43 +891,23 @@ class _GameOverDialogState extends State<_GameOverDialog> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Time
-                  Row(
-                    children: [
-                      const Icon(Icons.timer, size: 16, color: Color(0xFF0A246A)),
-                      const SizedBox(width: 6),
-                      Text('Round Time: $timeStr',
-                          style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
-                    ],
-                  ),
+                  Row(children: [
+                    const Icon(Icons.timer, size: 16, color: Color(0xFF0A246A)),
+                    const SizedBox(width: 6),
+                    Text('Round Time: $timeStr', style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
+                  ]),
                   const SizedBox(height: 12),
                   Container(height: 1, color: Colors.grey.shade400),
                   const SizedBox(height: 12),
-
-                  // Winner selection
-                  const Text('Who won?',
-                      style: TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87)),
+                  const Text('Who won?', style: TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87)),
                   const SizedBox(height: 8),
-
                   if (widget.gameType == GameType.fourPlayer) ...[
-                    // Team selection
-                    _TeamOption(
-                      teamName: widget.teamAName ?? 'Team A',
-                      memberIds: widget.teamA!,
-                      storage: widget.storage,
-                      selected: _selectedWinningTeam == 'A',
-                      onTap: () => setState(() => _selectedWinningTeam = 'A'),
-                    ),
+                    _TeamOption(teamName: widget.teamAName ?? 'Team A', memberIds: widget.teamA!, storage: widget.storage,
+                        selected: _selectedWinningTeam == 'A', onTap: () => setState(() => _selectedWinningTeam = 'A')),
                     const SizedBox(height: 8),
-                    _TeamOption(
-                      teamName: widget.teamBName ?? 'Team B',
-                      memberIds: widget.teamB!,
-                      storage: widget.storage,
-                      selected: _selectedWinningTeam == 'B',
-                      onTap: () => setState(() => _selectedWinningTeam = 'B'),
-                    ),
+                    _TeamOption(teamName: widget.teamBName ?? 'Team B', memberIds: widget.teamB!, storage: widget.storage,
+                        selected: _selectedWinningTeam == 'B', onTap: () => setState(() => _selectedWinningTeam = 'B')),
                   ] else ...[
-                    // Individual player selection
                     Container(
                       decoration: RetroTheme.sunkenBox(color: Colors.white),
                       child: Column(
@@ -1002,48 +919,29 @@ class _GameOverDialogState extends State<_GameOverDialog> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               color: selected ? const Color(0xFF316AC5) : null,
-                              child: Row(
-                                children: [
-                                  if (player != null)
-                                    Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 20,
-                                        color: selected ? Colors.white : const Color(0xFF0A246A)),
-                                  const SizedBox(width: 8),
-                                  Text(player?.name ?? '?',
-                                      style: TextStyle(
-                                          fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold,
-                                          color: selected ? Colors.white : Colors.black87)),
-                                  const Spacer(),
-                                  if (selected)
-                                    const Icon(Icons.emoji_events, size: 16, color: Color(0xFFFFD700)),
-                                ],
-                              ),
+                              child: Row(children: [
+                                if (player != null) Icon(RetroIcons.fromCodePoint(player.iconCodePoint), size: 20,
+                                    color: selected ? Colors.white : const Color(0xFF0A246A)),
+                                const SizedBox(width: 8),
+                                Text(player?.name ?? '?', style: TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold,
+                                    color: selected ? Colors.white : Colors.black87)),
+                                const Spacer(),
+                                if (selected) const Icon(Icons.emoji_events, size: 16, color: Color(0xFFFFD700)),
+                              ]),
                             ),
                           );
                         }).toList(),
                       ),
                     ),
                   ],
-
                   const SizedBox(height: 12),
-
-                  // Notes
-                  XpTextField(
-                    controller: _notesController,
-                    label: 'Game Description (optional):',
-                    hintText: 'e.g. "comeback from 3 balls down"',
-                  ),
-
+                  XpTextField(controller: _notesController, label: 'Game Description (optional):', hintText: 'e.g. "comeback from 3 balls down"'),
                   const SizedBox(height: 16),
-
-                  // Buttons
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      XpButton(label: 'Save Game', icon: Icons.save, onTap: _submit),
-                      const SizedBox(width: 8),
-                      XpButton(label: 'Cancel', icon: Icons.close, onTap: () => Navigator.pop(context)),
-                    ],
-                  ),
+                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                    XpButton(label: 'Save Game', icon: Icons.save, onTap: _submit),
+                    const SizedBox(width: 8),
+                    XpButton(label: 'Cancel', icon: Icons.close, onTap: () => Navigator.pop(context)),
+                  ]),
                 ],
               ),
             ),
@@ -1061,13 +959,7 @@ class _TeamOption extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _TeamOption({
-    required this.teamName,
-    required this.memberIds,
-    required this.storage,
-    required this.selected,
-    required this.onTap,
-  });
+  const _TeamOption({required this.teamName, required this.memberIds, required this.storage, required this.selected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1075,32 +967,19 @@ class _TeamOption extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: selected
-            ? BoxDecoration(
-                color: const Color(0xFF316AC5).withAlpha(30),
-                border: Border.all(color: const Color(0xFF316AC5), width: 2),
-                borderRadius: BorderRadius.circular(4),
-              )
+            ? BoxDecoration(color: const Color(0xFF316AC5).withAlpha(30), border: Border.all(color: const Color(0xFF316AC5), width: 2), borderRadius: BorderRadius.circular(4))
             : RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
         padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            const Icon(Icons.shield, size: 20, color: Color(0xFF0A246A)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(teamName, style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
-                  Text(
-                    memberIds.map((id) => storage.getPlayer(id)?.name ?? '?').join(' & '),
-                    style: const TextStyle(fontFamily: 'Courier', fontSize: 10, color: Colors.black54),
-                  ),
-                ],
-              ),
-            ),
-            if (selected) const Icon(Icons.emoji_events, size: 20, color: Color(0xFFFFD700)),
-          ],
-        ),
+        child: Row(children: [
+          const Icon(Icons.shield, size: 20, color: Color(0xFF0A246A)),
+          const SizedBox(width: 8),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(teamName, style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0A246A))),
+            Text(memberIds.map((id) => storage.getPlayer(id)?.name ?? '?').join(' & '),
+                style: const TextStyle(fontFamily: 'Courier', fontSize: 10, color: Colors.black54)),
+          ])),
+          if (selected) const Icon(Icons.emoji_events, size: 20, color: Color(0xFFFFD700)),
+        ]),
       ),
     );
   }

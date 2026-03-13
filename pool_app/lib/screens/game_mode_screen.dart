@@ -20,11 +20,7 @@ class GameModeScreen extends StatelessWidget {
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  Color(0xFF0A246A),
-                  Color(0xFF3A6EA5),
-                  Color(0xFF0A246A),
-                ],
+                colors: [Color(0xFF0A246A), Color(0xFF3A6EA5), Color(0xFF0A246A)],
               ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -34,28 +30,16 @@ class GameModeScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 const Text(
                   'New Game - Select Mode',
-                  style: TextStyle(
-                    fontFamily: 'Courier',
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: Colors.white,
-                  ),
+                  style: TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
                 ),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration:
-                        RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
+                    width: 22, height: 22,
+                    decoration: RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
                     child: const Center(
-                      child: Text('X',
-                          style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                              height: 1)),
+                      child: Text('X', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.black, height: 1)),
                     ),
                   ),
                 ),
@@ -71,78 +55,71 @@ class GameModeScreen extends StatelessWidget {
                 children: [
                   // Header
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                    child: Row(
+                    padding: const EdgeInsets.fromLTRB(32, 28, 32, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.videogame_asset,
-                            size: 20, color: Color(0xFF0A246A)),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Choose Your Game Mode',
-                          style: TextStyle(
-                            fontFamily: 'Courier',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF0A246A),
-                          ),
+                        Row(
+                          children: [
+                            const Icon(Icons.videogame_asset, size: 22, color: Color(0xFF0A246A)),
+                            const SizedBox(width: 10),
+                            const Text(
+                              'Choose Your Game Mode',
+                              style: TextStyle(fontFamily: 'Courier', fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0A246A)),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Container(height: 1, color: Colors.grey.shade400),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Select how many players are racking up.',
+                          style: TextStyle(fontFamily: 'Courier', fontSize: 12, color: Colors.grey.shade600),
                         ),
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Container(height: 1, color: Colors.grey.shade400),
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      'Select how many players are racking up.',
-                      style: TextStyle(
-                        fontFamily: 'Courier',
-                        fontSize: 11,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-                  ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
 
                   // Game mode cards
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
                       child: Row(
                         children: [
                           Expanded(
                             child: _GameModeCard(
-                              title: '2 Players',
-                              subtitle: 'Classic 1v1',
-                              description: 'Head-to-head match.\nPick your opponent\nand settle the score.',
+                              title: '1 v 1',
+                              subtitle: 'Classic Head-to-Head',
+                              description: 'Pick your opponent and settle the score. Winner takes all.',
                               balls: const [1, 8],
                               playerCount: 2,
+                              accentColor: const Color(0xFF0A246A),
                               onTap: () => _startSetup(context, GameType.twoPlayer),
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 20),
                           Expanded(
                             child: _GameModeCard(
-                              title: '3 Players',
-                              subtitle: 'Cutthroat',
-                              description: 'Three-way battle.\nBalls split 1-5, 6-10,\n11-15 per player.',
+                              title: 'Cutthroat',
+                              subtitle: '3-Player Battle',
+                              description: 'Three-way war. Balls split 1-5, 6-10, 11-15 per player.',
                               balls: const [1, 6, 11],
                               playerCount: 3,
+                              accentColor: const Color(0xFF8B4513),
                               onTap: () => _startSetup(context, GameType.threePlayer),
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 20),
                           Expanded(
                             child: _GameModeCard(
-                              title: '4 Players',
-                              subtitle: 'Teams',
-                              description: 'Pick teams or go random.\nGet a team name and\ncompete 2v2.',
+                              title: 'Teams',
+                              subtitle: '2 v 2 Doubles',
+                              description: 'Pick teams or randomize. Get a team name and compete.',
                               balls: const [3, 5, 10, 12],
                               playerCount: 4,
+                              accentColor: const Color(0xFF8B0000),
                               onTap: () => _startSetup(context, GameType.fourPlayer),
                             ),
                           ),
@@ -151,7 +128,7 @@ class GameModeScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
@@ -166,23 +143,12 @@ class GameModeScreen extends StatelessWidget {
               children: [
                 Text(
                   '${storage.players.length} player(s) available',
-                  style: const TextStyle(
-                    fontFamily: 'Courier',
-                    fontSize: 11,
-                    color: Colors.black87,
-                  ),
+                  style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black87),
                 ),
                 const Spacer(),
                 const Icon(Icons.sports_esports, size: 12, color: Colors.black54),
                 const SizedBox(width: 4),
-                const Text(
-                  'Game Lobby',
-                  style: TextStyle(
-                    fontFamily: 'Courier',
-                    fontSize: 11,
-                    color: Colors.black54,
-                  ),
-                ),
+                const Text('Game Lobby', style: TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black54)),
               ],
             ),
           ),
@@ -192,17 +158,12 @@ class GameModeScreen extends StatelessWidget {
   }
 
   void _startSetup(BuildContext context, GameType type) {
-    final minPlayers = type == GameType.twoPlayer
-        ? 2
-        : type == GameType.threePlayer
-            ? 3
-            : 4;
+    final minPlayers = type == GameType.twoPlayer ? 2 : type == GameType.threePlayer ? 3 : 4;
     if (storage.players.length < minPlayers) {
       showXpDialog(
         context: context,
         title: 'Not Enough Players',
-        message:
-            'You need at least $minPlayers players for this game mode.\n\nCurrent roster: ${storage.players.length} player(s).\n\nGo to Player Manager to add more.',
+        message: 'You need at least $minPlayers players for this game mode.\n\nCurrent roster: ${storage.players.length} player(s).\n\nGo to Player Manager to add more.',
         icon: Icons.warning_amber,
       );
       return;
@@ -210,10 +171,7 @@ class GameModeScreen extends StatelessWidget {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) =>
-            GameSetupScreen(storage: storage, gameType: type),
-      ),
+      MaterialPageRoute(builder: (_) => GameSetupScreen(storage: storage, gameType: type)),
     );
   }
 }
@@ -224,6 +182,7 @@ class _GameModeCard extends StatefulWidget {
   final String description;
   final List<int> balls;
   final int playerCount;
+  final Color accentColor;
   final VoidCallback onTap;
 
   const _GameModeCard({
@@ -232,6 +191,7 @@ class _GameModeCard extends StatefulWidget {
     required this.description,
     required this.balls,
     required this.playerCount,
+    required this.accentColor,
     required this.onTap,
   });
 
@@ -249,90 +209,74 @@ class _GameModeCardState extends State<_GameModeCard> {
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
         onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+        child: Container(
           decoration: _hovered
               ? BoxDecoration(
-                  color: const Color(0xFFD4D0C8),
-                  border: Border.all(color: const Color(0xFF316AC5), width: 2),
+                  color: const Color(0xFFD8D4CC),
+                  border: Border.all(color: widget.accentColor, width: 2),
                   borderRadius: BorderRadius.circular(4),
                   boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF316AC5).withAlpha(30),
-                      blurRadius: 8,
-                      spreadRadius: 2,
-                    ),
+                    BoxShadow(color: widget.accentColor.withAlpha(25), blurRadius: 12, spreadRadius: 2),
                   ],
                 )
               : RetroTheme.raisedBox(color: const Color(0xFFD4D0C8)),
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             child: Column(
               children: [
+                const Spacer(flex: 1),
+
                 // Ball display
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: widget.balls
                       .map((b) => Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 3),
-                            child: PoolBall(number: b, size: 32),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: PoolBall(number: b, size: 36),
                           ))
                       .toList(),
                 ),
-                const SizedBox(height: 16),
-                // Player count icon row
+                const SizedBox(height: 20),
+
+                // Player count icons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
                     widget.playerCount,
-                    (_) => const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 2),
-                      child: Icon(Icons.person, size: 18, color: Color(0xFF0A246A)),
+                    (_) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Icon(Icons.person, size: 20, color: widget.accentColor),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
+
+                // Title
                 Text(
                   widget.title,
-                  style: const TextStyle(
-                    fontFamily: 'Courier',
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0A246A),
-                  ),
+                  style: TextStyle(fontFamily: 'Courier', fontSize: 20, fontWeight: FontWeight.bold, color: widget.accentColor),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   widget.subtitle,
-                  style: const TextStyle(
-                    fontFamily: 'Courier',
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF808080),
-                  ),
+                  style: const TextStyle(fontFamily: 'Courier', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF808080)),
                 ),
-                const SizedBox(height: 12),
-                Container(
-                  height: 1,
-                  color: Colors.grey.shade400,
-                ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
+
+                Container(height: 1, color: Colors.grey.shade400),
+                const SizedBox(height: 16),
+
+                // Description
                 Text(
                   widget.description,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Courier',
-                    fontSize: 10,
-                    color: Colors.black54,
-                    height: 1.4,
-                  ),
+                  style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black54, height: 1.5),
                 ),
-                const Spacer(),
-                XpButton(
-                  label: 'Select',
-                  icon: Icons.arrow_forward,
-                  onTap: widget.onTap,
-                ),
+
+                const Spacer(flex: 2),
+
+                // Select button
+                XpButton(label: 'Select', icon: Icons.arrow_forward, onTap: widget.onTap),
               ],
             ),
           ),
