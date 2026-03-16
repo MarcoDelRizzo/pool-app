@@ -113,6 +113,46 @@ class StorageService extends ChangeNotifier {
     notifyListeners();
   }
 
+  // --- MMR helpers ---
+
+  Future<void> updatePlayerMmr(String playerId, double newMmr, {bool incrementRankedGames = true}) async {
+    final idx = _players.indexWhere((p) => p.id == playerId);
+    if (idx != -1) {
+      _players[idx].mmr = newMmr;
+      if (incrementRankedGames) {
+        _players[idx].rankedGamesPlayed++;
+      }
+      await _savePlayers();
+      notifyListeners();
+    }
+  }
+
+  List<Player> getRankedPlayers() {
+    final placed = _players.where((p) => p.isPlaced).toList();
+    placed.sort((a, b) => b.mmr.compareTo(a.mmr));
+    return placed;
+  }
+
+  int? getRankForPlayer(String playerId) {
+    final ranked = getRankedPlayers();
+    for (var i = 0; i < ranked.length; i++) {
+      if (ranked[i].id == playerId) return i + 1;
+    }
+    return null;
+  }
+
+  int rankedWinsForPlayer(String playerId) =>
+      _games.where((g) => g.isRanked && g.winnerIds.contains(playerId)).length;
+
+  int rankedLossesForPlayer(String playerId) =>
+      _games.where((g) => g.isRanked && g.loserIds.contains(playerId)).length;
+
+  int casualWinsForPlayer(String playerId) =>
+      _games.where((g) => !g.isRanked && g.winnerIds.contains(playerId)).length;
+
+  int casualLossesForPlayer(String playerId) =>
+      _games.where((g) => !g.isRanked && g.loserIds.contains(playerId)).length;
+
   // --- Stats helpers ---
 
   List<GameRecord> gamesForPlayer(String playerId) {

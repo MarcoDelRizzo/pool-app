@@ -8,7 +8,8 @@ import '../models/game_record.dart';
 
 class GameModeScreen extends StatelessWidget {
   final StorageService storage;
-  const GameModeScreen({super.key, required this.storage});
+  final bool isRanked;
+  const GameModeScreen({super.key, required this.storage, required this.isRanked});
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +29,9 @@ class GameModeScreen extends StatelessWidget {
               children: [
                 const Icon(Icons.sports_esports, size: 18, color: Colors.white),
                 const SizedBox(width: 8),
-                const Text(
-                  'New Game - Select Mode',
-                  style: TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
+                Text(
+                  '${isRanked ? 'Ranked' : 'Casual'} Game - Select Mode',
+                  style: const TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
                 ),
                 const Spacer(),
                 GestureDetector(
@@ -171,7 +172,7 @@ class GameModeScreen extends StatelessWidget {
 
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => GameSetupScreen(storage: storage, gameType: type)),
+      MaterialPageRoute(builder: (_) => GameSetupScreen(storage: storage, gameType: type, isRanked: isRanked)),
     );
   }
 }

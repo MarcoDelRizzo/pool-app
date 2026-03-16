@@ -133,7 +133,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: 'Pool Hall Tasks',
                         icon: Icons.sports_esports,
                         children: [
-                          _TaskPaneLink(icon: Icons.play_arrow, label: 'Start New Game', onTap: () => _navigateToLogGame()),
+                          _TaskPaneLink(icon: Icons.play_arrow, label: 'Casual Game', onTap: () => _navigateToGame(ranked: false)),
+                          _TaskPaneLink(icon: Icons.emoji_events, label: 'Ranked Game', onTap: () => _navigateToGame(ranked: true)),
                           _TaskPaneLink(icon: Icons.person_add, label: 'Add Player', onTap: () => _navigateToPlayers()),
                           _TaskPaneLink(icon: Icons.save_alt, label: 'Export Data', onTap: () => storageService.exportAndShare()),
                           _TaskPaneLink(icon: Icons.file_open, label: 'Import Data', onTap: () => _import()),
@@ -210,12 +211,21 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               _ExplorerItem(
                                 icon: Icons.sports_esports,
-                                iconColor: const Color(0xFF0A246A),
-                                name: 'New Game',
+                                iconColor: const Color(0xFF808080),
+                                name: 'Casual Game',
                                 type: 'Shortcut',
-                                description: 'Start a new pool game',
-                                onTap: () => _navigateToLogGame(),
-                                onDoubleTap: () => _navigateToLogGame(),
+                                description: 'Play for fun (W/L only)',
+                                onTap: () => _navigateToGame(ranked: false),
+                                onDoubleTap: () => _navigateToGame(ranked: false),
+                              ),
+                              _ExplorerItem(
+                                icon: Icons.emoji_events,
+                                iconColor: const Color(0xFFDAA520),
+                                name: 'Ranked Game',
+                                type: 'Shortcut',
+                                description: 'Compete for MMR & rank',
+                                onTap: () => _navigateToGame(ranked: true),
+                                onDoubleTap: () => _navigateToGame(ranked: true),
                               ),
                               _ExplorerItem(
                                 icon: Icons.people,
@@ -227,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 onDoubleTap: () => _navigateToPlayers(),
                               ),
                               _ExplorerItem(
-                                icon: Icons.emoji_events,
+                                icon: Icons.military_tech,
                                 iconColor: const Color(0xFFDAA520),
                                 name: 'Tournament',
                                 type: 'Shortcut',
@@ -346,8 +356,12 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(context, MaterialPageRoute(builder: (_) => PlayersScreen(storage: storageService)));
   }
 
+  void _navigateToGame({required bool ranked}) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => GameModeScreen(storage: storageService, isRanked: ranked)));
+  }
+
   void _navigateToLogGame() {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => GameModeScreen(storage: storageService)));
+    Navigator.push(context, MaterialPageRoute(builder: (_) => GameModeScreen(storage: storageService, isRanked: false)));
   }
 
   Future<void> _import() async {

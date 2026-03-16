@@ -57,6 +57,9 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen>
     final total = widget.storage.totalGamesForPlayer(player.id);
     final winRate =
         total > 0 ? (wins / total * 100).toStringAsFixed(1) : '0.0';
+    final rank = widget.storage.getRankForPlayer(player.id);
+    final mmr = player.mmr.round();
+    final isPlaced = player.isPlaced;
 
     return Scaffold(
       backgroundColor: RetroTheme.darkBg,
@@ -164,6 +167,33 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen>
                                   color: Colors.black54,
                                 ),
                               ),
+                              const SizedBox(height: 4),
+                              if (isPlaced)
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFFFD700),
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                      child: Text(
+                                        'RANK #$rank',
+                                        style: const TextStyle(fontFamily: 'Courier', fontSize: 10, fontWeight: FontWeight.bold, color: Colors.black),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '$mmr MMR',
+                                      style: const TextStyle(fontFamily: 'Courier', fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0A246A)),
+                                    ),
+                                  ],
+                                )
+                              else
+                                Text(
+                                  'Unranked (${player.rankedGamesPlayed}/3 placements)',
+                                  style: const TextStyle(fontFamily: 'Courier', fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF808080)),
+                                ),
                             ],
                           ),
                         ),
@@ -173,6 +203,12 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen>
                         _StatBox(label: 'LOSSES', value: '$losses', color: const Color(0xFFCC0000)),
                         const SizedBox(width: 8),
                         _StatBox(label: 'WIN %', value: '$winRate%', color: const Color(0xFF0A246A)),
+                        const SizedBox(width: 8),
+                        _StatBox(label: 'MMR', value: '$mmr', color: const Color(0xFFDAA520)),
+                        if (rank != null) ...[
+                          const SizedBox(width: 8),
+                          _StatBox(label: 'RANK', value: '#$rank', color: const Color(0xFFDAA520)),
+                        ],
                       ],
                     ),
                   ),

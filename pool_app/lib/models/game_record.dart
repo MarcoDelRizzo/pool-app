@@ -11,6 +11,7 @@ class GameRecord {
   final String? teamAName; // 4-player team names
   final String? teamBName;
   final Map<String, List<int>>? ballAssignments; // 3-player: playerId -> ball numbers
+  final bool isRanked;
 
   GameRecord({
     required this.id,
@@ -25,6 +26,7 @@ class GameRecord {
     this.teamAName,
     this.teamBName,
     this.ballAssignments,
+    this.isRanked = false,
   })  : winnerIds = winnerIds ?? (winnerId != null ? [winnerId] : []),
         loserIds = loserIds ?? (loserId != null ? [loserId] : []),
         playedAt = playedAt ?? DateTime.now();
@@ -46,6 +48,7 @@ class GameRecord {
         'ballAssignments': ballAssignments?.map(
           (k, v) => MapEntry(k, v),
         ),
+        'isRanked': isRanked,
       };
 
   factory GameRecord.fromJson(Map<String, dynamic> json) {
@@ -89,6 +92,7 @@ class GameRecord {
       teamAName: json['teamAName'] as String?,
       teamBName: json['teamBName'] as String?,
       ballAssignments: ballAssignments,
+      isRanked: json['isRanked'] as bool? ?? false,
     );
   }
 

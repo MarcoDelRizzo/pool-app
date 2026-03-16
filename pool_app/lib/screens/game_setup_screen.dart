@@ -13,11 +13,13 @@ import 'active_game_screen.dart';
 class GameSetupScreen extends StatefulWidget {
   final StorageService storage;
   final GameType gameType;
+  final bool isRanked;
 
   const GameSetupScreen({
     super.key,
     required this.storage,
     required this.gameType,
+    required this.isRanked,
   });
 
   @override
@@ -160,6 +162,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
           teamAName: widget.gameType == GameType.fourPlayer ? _teamAName : null,
           teamBName: widget.gameType == GameType.fourPlayer ? _teamBName : null,
           ballAssignments: ballAssignments,
+          isRanked: widget.isRanked,
         ),
       ),
     );

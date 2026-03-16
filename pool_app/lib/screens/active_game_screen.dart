@@ -2,10 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/retro_theme.dart';
 import '../models/game_record.dart';
+import '../models/player.dart';
 import '../services/storage_service.dart';
 import '../widgets/pool_ball.dart';
 import '../widgets/retro_icons.dart';
 import '../widgets/xp_widgets.dart';
+import '../services/mmr_service.dart';
 
 class ActiveGameScreen extends StatefulWidget {
   final StorageService storage;
@@ -17,6 +19,7 @@ class ActiveGameScreen extends StatefulWidget {
   final String? teamAName;
   final String? teamBName;
   final Map<String, List<int>>? ballAssignments;
+  final bool isRanked;
 
   const ActiveGameScreen({
     super.key,
@@ -29,6 +32,7 @@ class ActiveGameScreen extends StatefulWidget {
     this.teamAName,
     this.teamBName,
     this.ballAssignments,
+    this.isRanked = false,
   });
 
   @override
@@ -102,16 +106,45 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
       teamAName: widget.teamAName,
       teamBName: widget.teamBName,
       ballAssignments: widget.ballAssignments,
+      isRanked: widget.isRanked,
     );
     await widget.storage.logGame(game);
     if (!mounted) return;
 
     final winnerNames = result.winnerIds.map((id) => widget.storage.getPlayer(id)?.name ?? '?').join(' & ');
     final loserNames = result.loserIds.map((id) => widget.storage.getPlayer(id)?.name ?? '?').join(' & ');
+
+    // Calculate and apply MMR changes for ranked games
+    String mmrInfo = '';
+    if (widget.isRanked) {
+      final winners = result.winnerIds.map((id) => widget.storage.getPlayer(id)).whereType<Player>().toList();
+      final losers = result.loserIds.map((id) => widget.storage.getPlayer(id)).whereType<Player>().toList();
+
+      if (winners.isNotEmpty && losers.isNotEmpty) {
+        final changes = MmrService.calculateMmrChanges(
+          winners: winners,
+          losers: losers,
+          gameType: widget.gameType,
+        );
+
+        for (final change in changes) {
+          await widget.storage.updatePlayerMmr(change.playerId, change.newMmr);
+        }
+
+        final mmrLines = <String>[];
+        for (final change in changes) {
+          final name = widget.storage.getPlayer(change.playerId)?.name ?? '?';
+          final sign = change.delta >= 0 ? '+' : '';
+          mmrLines.add('$name: $sign${change.delta.round()} MMR (${change.newMmr.round()})');
+        }
+        mmrInfo = '\n\n${mmrLines.join('\n')}';
+      }
+    }
+
     await showXpDialog(
       context: context,
       title: 'Game Logged!',
-      message: '$winnerNames defeated $loserNames!\n\nRound time: $_elapsedStr',
+      message: '$winnerNames defeated $loserNames!\n\nRound time: $_elapsedStr$mmrInfo',
       icon: Icons.emoji_events,
     );
     if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
@@ -148,6 +181,21 @@ class _ActiveGameScreenState extends State<ActiveGameScreen> {
                 const SizedBox(width: 8),
                 Text('Game In Progress - $_modeLabel',
                     style: const TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white)),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: widget.isRanked ? const Color(0xFFFFD700) : const Color(0xFF808080),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                  child: Text(
+                    widget.isRanked ? 'RANKED' : 'CASUAL',
+                    style: TextStyle(
+                      fontFamily: 'Courier', fontSize: 9, fontWeight: FontWeight.bold,
+                      color: widget.isRanked ? Colors.black : Colors.white, letterSpacing: 1,
+                    ),
+                  ),
+                ),
                 const Spacer(),
                 _BlinkingDot(),
                 const SizedBox(width: 4),
